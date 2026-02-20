@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour Toi ♡</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose: #e8a0a0;
+    --gold: #c9a96e;
+    --deep: #1a0a14;
+    --mid: #2d1529;
+    --text: #f5e6e8;
+    --accent: #e8c4c4;
+  }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--rose);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-trail {
+    position: fixed;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+    transition: all 0.3s ease;
+  }
+
+  /* Stars background */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: var(--min-o); transform: scale(1); }
+    to { opacity: var(--max-o); transform: scale(1.5); }
+  }
+
+  /* Floating petals */
+  .petal {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    font-size: 1.2rem;
+    animation: fall linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg) translateX(0); opacity: 0.8; }
+    100% { transform: translateY(110vh) rotate(720deg) translateX(30px); opacity: 0; }
+  }
+
+  /* Layout */
+  .container {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 1rem;
+    animation: fadeDown 1.5s ease both;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 400;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--gold) 50%, var(--rose) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-style: italic;
+    margin-top: 0.75rem;
+    opacity: 0.8;
+  }
+
+  /* Counter */
+  .counter {
+    margin: 2rem 0 1rem;
+    text-align: center;
+    animation: fadeIn 2s ease 0.5s both;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .counter-label {
+    font-size: 0.85rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-style: italic;
+  }
+  .hearts-row {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: center;
+  }
+  .heart-dot {
+    font-size: 1.3rem;
+    transition: all 0.4s ease;
+    filter: grayscale(1) brightness(0.4);
+  }
+  .heart-dot.used {
+    filter: none;
+    animation: heartPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  }
+  @keyframes heartPop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  /* Message box */
+  .message-box {
+    width: 100%;
+    max-width: 600px;
+    min-height: 120px;
+    background: linear-gradient(135deg, rgba(45, 21, 41, 0.9), rgba(26, 10, 20, 0.95));
+    border: 1px solid rgba(201, 169, 110, 0.3);
+    border-radius: 2px;
+    padding: 2rem 2.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+    animation: fadeIn 2s ease 0.8s both;
+    backdrop-filter: blur(10px);
+  }
+  .message-box::before, .message-box::after {
+    content: '✦';
+    position: absolute;
+    color: var(--gold);
+    font-size: 0.8rem;
+    opacity: 0.6;
+  }
+  .message-box::before { top: 0.5rem; left: 0.75rem; }
+  .message-box::after { bottom: 0.5rem; right: 0.75rem; }
+
+  .message-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .message-text.visible {
+    opacity: 1;
+  }
+  .message-placeholder {
+    font-size: 1rem;
+    color: rgba(245, 230, 232, 0.3);
+    font-style: italic;
+    letter-spacing: 0.1em;
+  }
+
+  /* Buttons grid */
+  .buttons-section {
+    width: 100%;
+    max-width: 700px;
+    animation: fadeIn 2s ease 1s both;
+  }
+  .section-title {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-style: italic;
+    margin-bottom: 2rem;
+  }
+
+  .buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1.5rem;
+    justify-items: center;
+  }
+
+  /* === CREATIVE BUTTONS === */
+  .btn-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: none;
+  }
+  .btn-label {
+    font-size: 0.7rem;
+    color: rgba(232, 196, 196, 0.5);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-style: italic;
+    transition: color 0.3s;
+  }
+  .btn-wrap:hover .btn-label { color: var(--gold); }
+  .btn-wrap.used .btn-label { color: rgba(201, 169, 110, 0.3); }
+
+  /* BASE btn */
+  .btn {
+    position: relative;
+    background: none;
+    border: none;
+    cursor: none;
+    outline: none;
+    transition: transform 0.2s ease, filter 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn:hover { transform: scale(1.08); }
+  .btn.used { filter: grayscale(0.9) brightness(0.4); pointer-events: none; }
+  .btn.pulse { animation: bigPulse 0.4s ease; }
+  @keyframes bigPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+  /* 1. Rose - SVG */
+  .btn-rose { width: 70px; height: 70px; }
+  .btn-rose svg { width: 100%; height: 100%; filter: drop-shadow(0 0 8px rgba(232, 160, 160, 0.6)); transition: filter 0.3s; }
+  .btn-rose:hover svg { filter: drop-shadow(0 0 16px rgba(232, 160, 160, 1)); }
+
+  /* 2. Envelope */
+  .btn-envelope { width: 70px; height: 50px; }
+  .btn-envelope .env-body {
+    width: 70px; height: 50px;
+    background: linear-gradient(145deg, #3d1a2e, #2d1529);
+    border: 1.5px solid var(--rose);
+    border-radius: 2px;
+    position: relative;
+    box-shadow: 0 0 15px rgba(232, 160, 160, 0.2);
+    transition: box-shadow 0.3s;
+    overflow: hidden;
+  }
+  .btn-envelope:hover .env-body { box-shadow: 0 0 25px rgba(232, 160, 160, 0.5); }
+  .btn-envelope .env-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    border-left: 35px solid transparent;
+    border-right: 35px solid transparent;
+    border-top: 22px solid rgba(232, 160, 160, 0.4);
+    transition: border-top-color 0.3s;
+  }
+  .btn-envelope:hover .env-flap { border-top-color: rgba(232, 160, 160, 0.8); }
+  .btn-envelope .env-lines {
+    position: absolute;
+    bottom: 8px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; gap: 3px; width: 30px;
+  }
+  .btn-envelope .env-line {
+    height: 1.5px; background: rgba(232, 160, 160, 0.4); border-radius: 1px;
+  }
+  .btn-envelope .env-line:nth-child(2) { width: 80%; margin-left: 10%; }
+
+  /* 3. Moon */
+  .btn-moon { width: 65px; height: 65px; }
+  .btn-moon .moon-shape {
+    width: 55px; height: 55px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    box-shadow: inset -15px -5px 0 var(--gold);
+    filter: drop-shadow(0 0 10px rgba(201, 169, 110, 0.4));
+    transition: box-shadow 0.3s, filter 0.3s;
+  }
+  .btn-moon:hover .moon-shape {
+    box-shadow: inset -15px -5px 0 var(--gold);
+    filter: drop-shadow(0 0 20px rgba(201, 169, 110, 0.8));
+  }
+
+  /* 4. Constellation */
+  .btn-constellation { width: 75px; height: 75px; }
+  .btn-constellation svg { width: 100%; height: 100%; }
+  .btn-constellation .c-dot {
+    fill: var(--rose);
+    transition: fill 0.3s;
+    filter: url(#glow);
+  }
+  .btn-constellation:hover .c-dot { fill: white; }
+  .btn-constellation .c-line {
+    stroke: rgba(232, 160, 160, 0.3);
+    stroke-width: 0.8;
+    transition: stroke 0.3s;
+  }
+  .btn-constellation:hover .c-line { stroke: rgba(232, 160, 160, 0.7); }
+
+  /* 5. Candle */
+  .btn-candle { width: 60px; height: 80px; }
+  .btn-candle .candle-body {
+    width: 22px; height: 50px;
+    background: linear-gradient(to right, #e8c4c4, #c9a96e, #e8c4c4);
+    border-radius: 2px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .btn-candle .candle-wick {
+    width: 2px; height: 12px;
+    background: #4a2a3a;
+    margin: 0 auto;
+    border-radius: 1px;
+  }
+  .btn-candle .candle-flame {
+    width: 16px; height: 22px;
+    background: radial-gradient(ellipse at 50% 70%, #fff8e1 0%, #ffcc02 30%, #ff7300 60%, transparent 100%);
+    border-radius: 50% 50% 40% 40%;
+    margin: 0 auto;
+    position: relative;
+    animation: flicker 1.5s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 8px rgba(255, 165, 0, 0.7));
+  }
+  .btn-candle:hover .candle-flame { filter: drop-shadow(0 0 15px rgba(255, 165, 0, 1)); }
+  @keyframes flicker {
+    0% { transform: scaleX(1) scaleY(1) translateX(0); }
+    25% { transform: scaleX(0.9) scaleY(1.05) translateX(-1px); }
+    50% { transform: scaleX(1.05) scaleY(0.98) translateX(1px); }
+    75% { transform: scaleX(0.95) scaleY(1.02) translateX(-0.5px); }
+    100% { transform: scaleX(1) scaleY(1.05) translateX(0); }
+  }
+
+  /* 6. Key */
+  .btn-key { width: 60px; height: 80px; }
+  .btn-key svg { width: 100%; height: 100%; filter: drop-shadow(0 0 6px rgba(201, 169, 110, 0.3)); transition: filter 0.3s; }
+  .btn-key:hover svg { filter: drop-shadow(0 0 15px rgba(201, 169, 110, 0.8)); }
+
+  /* 7. Hourglass */
+  .btn-hourglass { width: 55px; height: 80px; }
+  .btn-hourglass svg { width: 100%; height: 100%; }
+  .btn-hourglass .sand {
+    animation: sandfall 2s linear infinite;
+    transform-origin: center;
+  }
+  @keyframes sandfall {
+    0% { opacity: 1; transform: translateY(0); }
+    90% { opacity: 1; transform: translateY(12px); }
+    91% { opacity: 0; transform: translateY(12px); }
+    92% { opacity: 0; transform: translateY(0); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 8. Infinity */
+  .btn-infinity { width: 80px; height: 55px; }
+  .btn-infinity svg { width: 100%; height: 100%; }
+  .btn-infinity .inf-path {
+    fill: none;
+    stroke: var(--rose);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 200;
+    stroke-dashoffset: 200;
+    transition: stroke-dashoffset 1s ease, stroke 0.3s;
+  }
+  .btn-infinity:hover .inf-path { stroke-dashoffset: 0; stroke: var(--gold); }
+
+  /* 9. Star burst */
+  .btn-star { width: 70px; height: 70px; }
+  .btn-star svg { width: 100%; height: 100%; transition: transform 0.5s ease; filter: drop-shadow(0 0 8px rgba(232, 160, 160, 0.4)); }
+  .btn-star:hover svg { transform: rotate(30deg); filter: drop-shadow(0 0 18px rgba(232, 160, 160, 0.9)); }
+
+  /* 10. Lock/Heart unlock */
+  .btn-lock { width: 60px; height: 75px; }
+  .btn-lock svg { width: 100%; height: 100%; filter: drop-shadow(0 0 6px rgba(201, 169, 110, 0.3)); transition: filter 0.3s; }
+  .btn-lock:hover svg { filter: drop-shadow(0 0 15px rgba(201, 169, 110, 0.7)); }
+  .btn-lock .lock-shackle {
+    transition: transform 0.4s ease;
+    transform-origin: center bottom;
+  }
+  .btn-lock:hover .lock-shackle { transform: rotate(-30deg); }
+
+  /* Message popup animation */
+  @keyframes messageReveal {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .message-text.animating {
+    animation: messageReveal 0.6s ease both;
+  }
+
+  /* Fireworks */
+  .firework {
+    position: fixed;
+    pointer-events: none;
+    z-index: 100;
+    font-size: 1.5rem;
+    animation: fireworkAnim 1.2s ease both;
+  }
+  @keyframes fireworkAnim {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+    50% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+    100% { transform: translate(-50%, -120%) scale(0.5); opacity: 0; }
+  }
+
+  /* Final message */
+  .final-msg {
+    display: none;
+    text-align: center;
+    margin-top: 2rem;
+    animation: fadeIn 1s ease both;
+  }
+  .final-msg.visible { display: block; }
+  .final-msg p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    color: var(--gold);
+    line-height: 1.7;
+  }
+
+  /* Decorative line */
+  .deco-line {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1.5rem auto;
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding-bottom: 2rem;
+    font-size: 0.85rem;
+    color: rgba(232, 196, 196, 0.3);
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<!-- Stars background -->
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <header>
+    <div class="eyebrow">pour toi, mon amour</div>
+    <h1>Je t'aime</h1>
+    <p class="subtitle">Chaque étoile que tu vois dans le ciel<br>est un battement de mon cœur pour toi</p>
+  </header>
+
+  <div class="deco-line"></div>
+
+  <!-- Counter -->
+  <div class="counter">
+    <div class="counter-label">Messages découverts</div>
+    <div class="hearts-row" id="heartsRow">
+      <span class="heart-dot" data-i="0">🌹</span>
+      <span class="heart-dot" data-i="1">🌹</span>
+      <span class="heart-dot" data-i="2">🌹</span>
+      <span class="heart-dot" data-i="3">🌹</span>
+      <span class="heart-dot" data-i="4">🌹</span>
+      <span class="heart-dot" data-i="5">🌹</span>
+      <span class="heart-dot" data-i="6">🌹</span>
+      <span class="heart-dot" data-i="7">🌹</span>
+      <span class="heart-dot" data-i="8">🌹</span>
+      <span class="heart-dot" data-i="9">🌹</span>
+    </div>
+  </div>
+
+  <!-- Message display -->
+  <div class="message-box">
+    <div class="message-text" id="messageText">
+      <span class="message-placeholder">✦ Clique sur un bouton pour découvrir un message ✦</span>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="buttons-section">
+    <div class="section-title">✦ Dix portes vers mon cœur ✦</div>
+    <div class="buttons-grid" id="buttonsGrid">
+
+      <!-- 1. Rose -->
+      <div class="btn-wrap" data-idx="0">
+        <button class="btn btn-rose" title="La Rose">
+          <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="rg1" cx="50%" cy="40%">
+                <stop offset="0%" stop-color="#f5c5c5"/>
+                <stop offset="100%" stop-color="#c04060"/>
+              </radialGradient>
+            </defs>
+            <!-- Stem -->
+            <path d="M30 55 Q28 45 30 35" stroke="#4a8050" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Leaf -->
+            <path d="M30 45 Q22 40 24 35 Q28 40 30 45Z" fill="#4a8050" opacity="0.8"/>
+            <!-- Petals outer -->
+            <ellipse cx="30" cy="26" rx="9" ry="5" fill="url(#rg1)" opacity="0.7" transform="rotate(-30 30 26)"/>
+            <ellipse cx="30" cy="26" rx="9" ry="5" fill="url(#rg1)" opacity="0.7" transform="rotate(30 30 26)"/>
+            <ellipse cx="30" cy="26" rx="9" ry="5" fill="url(#rg1)" opacity="0.7" transform="rotate(90 30 26)"/>
+            <ellipse cx="30" cy="26" rx="9" ry="5" fill="url(#rg1)" opacity="0.7" transform="rotate(150 30 26)"/>
+            <ellipse cx="30" cy="26" rx="9" ry="5" fill="url(#rg1)" opacity="0.7" transform="rotate(210 30 26)"/>
+            <!-- Center -->
+            <circle cx="30" cy="26" r="7" fill="url(#rg1)"/>
+            <circle cx="30" cy="26" r="3" fill="#e8a0a0" opacity="0.6"/>
+          </svg>
+        </button>
+        <span class="btn-label">La Rose</span>
+      </div>
+
+      <!-- 2. Envelope -->
+      <div class="btn-wrap" data-idx="1">
+        <button class="btn btn-envelope" title="La Lettre">
+          <div class="env-body">
+            <div class="env-flap"></div>
+            <div class="env-lines">
+              <div class="env-line"></div>
+              <div class="env-line"></div>
+            </div>
+          </div>
+        </button>
+        <span class="btn-label">La Lettre</span>
+      </div>
+
+      <!-- 3. Moon -->
+      <div class="btn-wrap" data-idx="2">
+        <button class="btn btn-moon" title="La Lune">
+          <div class="moon-shape"></div>
+        </button>
+        <span class="btn-label">La Lune</span>
+      </div>
+
+      <!-- 4. Constellation -->
+      <div class="btn-wrap" data-idx="3">
+        <button class="btn btn-constellation" title="Les Étoiles">
+          <svg viewBox="0 0 75 75" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <line class="c-line" x1="15" y1="50" x2="37" y2="20"/>
+            <line class="c-line" x1="37" y1="20" x2="60" y2="35"/>
+            <line class="c-line" x1="60" y1="35" x2="50" y2="60"/>
+            <line class="c-line" x1="15" y1="50" x2="50" y2="60"/>
+            <line class="c-line" x1="37" y1="20" x2="25" y2="38"/>
+            <circle class="c-dot" cx="37" cy="20" r="4"/>
+            <circle class="c-dot" cx="60" cy="35" r="3"/>
+            <circle class="c-dot" cx="50" cy="60" r="2.5"/>
+            <circle class="c-dot" cx="15" cy="50" r="3.5"/>
+            <circle class="c-dot" cx="25" cy="38" r="2"/>
+          </svg>
+        </button>
+        <span class="btn-label">Les Étoiles</span>
+      </div>
+
+      <!-- 5. Candle -->
+      <div class="btn-wrap" data-idx="4">
+        <button class="btn btn-candle" title="La Flamme">
+          <div class="candle-flame"></div>
+          <div class="candle-wick"></div>
+          <div class="candle-body"></div>
+        </button>
+        <span class="btn-label">La Flamme</span>
+      </div>
+
+      <!-- 6. Key -->
+      <div class="btn-wrap" data-idx="5">
+        <button class="btn btn-key" title="La Clé">
+          <svg viewBox="0 0 45 80" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="goldg" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="#e8d080"/>
+                <stop offset="100%" stop-color="#a07828"/>
+              </radialGradient>
+            </defs>
+            <!-- Key ring -->
+            <circle cx="22" cy="20" r="14" fill="none" stroke="url(#goldg)" stroke-width="4"/>
+            <circle cx="22" cy="20" r="8" fill="none" stroke="url(#goldg)" stroke-width="2" opacity="0.5"/>
+            <!-- Key shaft -->
+            <rect x="20" y="32" width="4" height="36" rx="2" fill="url(#goldg)"/>
+            <!-- Key teeth -->
+            <rect x="24" y="52" width="7" height="3" rx="1" fill="url(#goldg)"/>
+            <rect x="24" y="60" width="5" height="3" rx="1" fill="url(#goldg)"/>
+          </svg>
+        </button>
+        <span class="btn-label">La Clé</span>
+      </div>
+
+      <!-- 7. Hourglass -->
+      <div class="btn-wrap" data-idx="6">
+        <button class="btn btn-hourglass" title="L'Éternité">
+          <svg viewBox="0 0 55 80" xmlns="http://www.w3.org/2000/svg">
+            <!-- Hourglass frame -->
+            <path d="M8 5 L47 5 L35 38 L47 75 L8 75 L20 38 Z" fill="none" stroke="#c9a96e" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Sand top -->
+            <path d="M10 8 L45 8 L34 36 L21 36 Z" fill="rgba(201,169,110,0.3)"/>
+            <!-- Sand bottom (animated) -->
+            <g class="sand">
+              <path d="M21 45 L34 45 L43 72 L12 72 Z" fill="rgba(201,169,110,0.6)"/>
+            </g>
+            <!-- Sand falling drop -->
+            <circle cx="27" cy="40" r="1.5" fill="var(--gold)" opacity="0.8">
+              <animate attributeName="cy" values="38;46;38" dur="1.5s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="1;0.2;1" dur="1.5s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Top decoration -->
+            <line x1="5" y1="4" x2="50" y2="4" stroke="var(--gold)" stroke-width="2.5"/>
+            <line x1="5" y1="76" x2="50" y2="76" stroke="var(--gold)" stroke-width="2.5"/>
+          </svg>
+        </button>
+        <span class="btn-label">L'Éternité</span>
+      </div>
+
+      <!-- 8. Infinity -->
+      <div class="btn-wrap" data-idx="7">
+        <button class="btn btn-infinity" title="L'Infini">
+          <svg viewBox="0 0 100 55" xmlns="http://www.w3.org/2000/svg">
+            <path class="inf-path" d="M50 27.5 C50 27.5 40 10 22 10 C5 10 5 45 22 45 C40 45 50 27.5 50 27.5 C50 27.5 60 10 78 10 C95 10 95 45 78 45 C60 45 50 27.5 50 27.5"/>
+          </svg>
+        </button>
+        <span class="btn-label">L'Infini</span>
+      </div>
+
+      <!-- 9. Star burst -->
+      <div class="btn-wrap" data-idx="8">
+        <button class="btn btn-star" title="L'Étoile">
+          <svg viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="sg" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="#fff8e1"/>
+                <stop offset="100%" stop-color="#e8a0a0"/>
+              </radialGradient>
+            </defs>
+            <!-- 8-point star -->
+            <polygon points="35,5 38,27 58,18 44,35 65,40 44,45 55,65 35,52 15,65 26,45 5,40 26,35 12,18 32,27" fill="url(#sg)" opacity="0.9"/>
+            <circle cx="35" cy="35" r="8" fill="white" opacity="0.4"/>
+          </svg>
+        </button>
+        <span class="btn-label">L'Étoile</span>
+      </div>
+
+      <!-- 10. Lock/Heart -->
+      <div class="btn-wrap" data-idx="9">
+        <button class="btn btn-lock" title="Mon Cœur">
+          <svg viewBox="0 0 55 75" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e8a0a0"/>
+                <stop offset="100%" stop-color="#c9a96e"/>
+              </linearGradient>
+            </defs>
+            <!-- Shackle -->
+            <g class="lock-shackle">
+              <path d="M15 35 L15 22 Q15 8 27.5 8 Q40 8 40 22 L40 35" fill="none" stroke="url(#lg2)" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <!-- Lock body -->
+            <rect x="5" y="33" width="45" height="38" rx="5" fill="url(#lg2)" opacity="0.9"/>
+            <!-- Heart inside -->
+            <path d="M27.5 55 C27.5 55 18 48 18 43 C18 39 21 37 24 38 C25.5 38.5 27.5 40 27.5 40 C27.5 40 29.5 38.5 31 38 C34 37 37 39 37 43 C37 48 27.5 55 27.5 55Z" fill="white" opacity="0.6"/>
+          </svg>
+        </button>
+        <span class="btn-label">Mon Cœur</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Final message (shown when all used) -->
+  <div class="final-msg" id="finalMsg">
+    <div class="deco-line"></div>
+    <p>Tu as découvert tous les messages de mon cœur,<br>mais sache que mon amour pour toi,<br>lui, est <em>infini</em>. ♡</p>
+    <div class="deco-line"></div>
+  </div>
+
+</div>
+
+<footer>fait avec tout l'amour du monde ♡</footer>
+
+<script>
+const messages = [
+  "Tu es la plus belle chose qui me soit arrivée. Chaque matin à tes côtés est un cadeau que je n'ai jamais mérité mais dont je chéris chaque instant.",
+  "Ton sourire efface toutes mes inquiétudes. Quand tu ris, j'ai l'impression que le monde entier s'arrête juste pour admirer ta lumière.",
+  "Avant toi, je ne savais pas ce que voulait dire « chez soi ». Maintenant je sais : c'est là où tu es.",
+  "Je n'ai pas assez de mots dans toutes les langues du monde pour te dire combien je t'aime. Alors je te le dis avec mes yeux, chaque fois que je te regarde.",
+  "Tu es mon courage les jours difficiles, ma joie les jours ordinaires, et ma plus grande fierté tous les jours sans exception.",
+  "Si je pouvais recommencer ma vie, je choisirais la même, mais juste pour avoir le bonheur de tomber amoureux de toi une nouvelle fois.",
+  "Avec toi, le temps passe trop vite. Les années ressemblent à des instants. C'est pour ça que je veux passer l'éternité à en fabriquer d'autres avec toi.",
+  "Tu n'es pas parfaite, mais pour moi tu l'es. C'est ça l'amour, je crois : voir quelqu'un dans toute sa vérité et l'aimer encore plus pour ça.",
+  "Je t'aime dans le silence et dans le bruit, dans la routine et dans l'extraordinaire, dans ce que tu montres et dans ce que tu caches.",
+  "Mon amour pour toi ne diminuera jamais. Il grandit chaque jour, à chaque regard, à chaque rire partagé. Il est infini, comme toi tu l'es pour moi."
+];
+
+let usedCount = 0;
+const usedSet = new Set();
+const btns = document.querySelectorAll('.btn');
+const msgEl = document.getElementById('messageText');
+const heartsRow = document.getElementById('heartsRow');
+const finalMsg = document.getElementById('finalMsg');
+const cursor = document.getElementById('cursor');
+const cursorTrail = document.getElementById('cursorTrail');
+
+// Cursor
+let tx = 0, ty = 0;
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    cursorTrail.style.left = e.clientX + 'px';
+    cursorTrail.style.top = e.clientY + 'px';
+  }, 80);
+});
+
+// Generate stars
+const starsContainer = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `
+    width: ${size}px; height: ${size}px;
+    left: ${Math.random() * 100}%;
+    top: ${Math.random() * 100}%;
+    --d: ${Math.random() * 4 + 2}s;
+    --min-o: ${Math.random() * 0.2 + 0.05};
+    --max-o: ${Math.random() * 0.6 + 0.3};
+    animation-delay: ${Math.random() * 5}s;
+  `;
+  starsContainer.appendChild(s);
+}
+
+// Generate floating petals
+const petalsEmojis = ['🌸', '🌺', '✿', '❀', '🌼'];
+for (let i = 0; i < 8; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = petalsEmojis[Math.floor(Math.random() * petalsEmojis.length)];
+  p.style.cssText = `
+    left: ${Math.random() * 100}%;
+    animation-duration: ${Math.random() * 15 + 10}s;
+    animation-delay: ${Math.random() * 15}s;
+    font-size: ${Math.random() * 0.8 + 0.8}rem;
+  `;
+  document.body.appendChild(p);
+}
+
+// Button click handler
+btns.forEach((btn, idx) => {
+  btn.addEventListener('click', function(e) {
+    if (usedSet.has(idx)) return;
+    usedSet.add(idx);
+    usedCount++;
+
+    // Mark button as used
+    this.classList.add('used');
+    this.closest('.btn-wrap').classList.add('used');
+
+    // Light up heart
+    const heart = heartsRow.children[usedCount - 1];
+    if (heart) heart.classList.add('used');
+
+    // Pulse animation
+    this.classList.add('pulse');
+    setTimeout(() => this.classList.remove('pulse'), 500);
+
+    // Show message
+    msgEl.classList.remove('visible', 'animating');
+    void msgEl.offsetWidth;
+    msgEl.innerHTML = `« ${messages[idx]} »`;
+    msgEl.classList.add('visible', 'animating');
+
+    // Fireworks
+    spawnFireworks(e.clientX, e.clientY);
+
+    // All done?
+    if (usedCount === 10) {
+      setTimeout(() => finalMsg.classList.add('visible'), 1500);
+    }
+  });
+});
+
+function spawnFireworks(x, y) {
+  const emojis = ['💖', '✨', '🌹', '💝', '⭐', '💫', '🌸'];
+  for (let i = 0; i < 6; i++) {
+    setTimeout(() => {
+      const f = document.createElement('div');
+      f.className = 'firework';
+      f.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      f.style.left = (x + (Math.random() - 0.5) * 80) + 'px';
+      f.style.top = (y + (Math.random() - 0.5) * 60) + 'px';
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 1200);
+    }, i * 80);
+  }
+}
+</script>
+</body>
+</html>
